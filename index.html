@@ -2,12 +2,85 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
+    <script>
+    // Mantiene la actividad en memoria si el navegador bloquea el almacenamiento.
+    const datosLocales = (() => {
+        const temporal = new Map();
+        let avisado = false;
+        function avisar() {
+            if (avisado) return;
+            avisado = true;
+            const mostrar = () => {
+                const aviso = document.createElement('div');
+                aviso.setAttribute('role','status');
+                aviso.textContent = 'El navegador ha bloqueado el guardado. Los cambios solo se conservarán en esta página.';
+                aviso.style.cssText = 'position:fixed;inset:auto 1rem 1rem;z-index:99999;background:#172033;color:white;font:1rem/1.45 system-ui;padding:.8rem;border-radius:.5rem;pointer-events:none';
+                document.body.append(aviso);
+                setTimeout(() => aviso.remove(), 7500);
+            };
+            if (document.body) mostrar();
+            else document.addEventListener('DOMContentLoaded', mostrar, {once:true});
+        }
+        return {
+            getItem(key) {
+                if (temporal.has(key)) return temporal.get(key);
+                try { return window.localStorage.getItem(key); }
+                catch { avisar(); return null; }
+            },
+            setItem(key, value) {
+                try { window.localStorage.setItem(key, value); temporal.delete(key); }
+                catch { temporal.set(key, String(value)); avisar(); }
+            },
+            removeItem(key) {
+                try { window.localStorage.removeItem(key); temporal.delete(key); }
+                catch { temporal.set(key, null); avisar(); }
+            }
+        };
+    })();
+    </script>
+    <script>
+    // Mantiene la actividad en memoria si el navegador bloquea el almacenamiento.
+    const datosSesion = (() => {
+        const temporal = new Map();
+        let avisado = false;
+        function avisar() {
+            if (avisado) return;
+            avisado = true;
+            const mostrar = () => {
+                const aviso = document.createElement('div');
+                aviso.setAttribute('role','status');
+                aviso.textContent = 'El navegador ha bloqueado el guardado. Los cambios solo se conservarán en esta página.';
+                aviso.style.cssText = 'position:fixed;inset:auto 1rem 1rem;z-index:99999;background:#172033;color:white;font:1rem/1.45 system-ui;padding:.8rem;border-radius:.5rem;pointer-events:none';
+                document.body.append(aviso);
+                setTimeout(() => aviso.remove(), 7500);
+            };
+            if (document.body) mostrar();
+            else document.addEventListener('DOMContentLoaded', mostrar, {once:true});
+        }
+        return {
+            getItem(key) {
+                if (temporal.has(key)) return temporal.get(key);
+                try { return window.sessionStorage.getItem(key); }
+                catch { avisar(); return null; }
+            },
+            setItem(key, value) {
+                try { window.sessionStorage.setItem(key, value); temporal.delete(key); }
+                catch { temporal.set(key, String(value)); avisar(); }
+            },
+            removeItem(key) {
+                try { window.sessionStorage.removeItem(key); temporal.delete(key); }
+                catch { temporal.set(key, null); avisar(); }
+            }
+        };
+    })();
+    </script>
+
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Mysterium in Labyrintho - Escape Room Griego (1º Bach)</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Iconos (Lucide Icons) -->
-    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
     <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Merriweather:ital,wght@0,300;0,400;0,700;1,400&family=Playfair+Display:ital,wght@0,700;1,900&display=swap" rel="stylesheet">
     <style>
@@ -88,6 +161,21 @@
         .word-token:hover { color: #0284c7; background: rgba(2, 132, 199, 0.1); border-bottom-color: #0284c7; }
         .drawer { transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1); z-index: 200; }
         .lang-tag { font-size: 10px; padding: 3px 8px; border-radius: 4px; font-weight: 900; text-transform: uppercase; margin-right: 8px; display: inline-block; }
+    </style>
+    <style>
+        :is(a[href],button,input,textarea,select,summary,[tabindex],[role="button"]):focus-visible {
+            outline: 3px solid #0e7490 !important;
+            outline-offset: 3px;
+            box-shadow: 0 0 0 3px #fff !important;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: .01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: .01ms !important;
+                scroll-behavior: auto !important;
+            }
+        }
     </style>
 </head>
 <body class="flex flex-col items-center p-4 md:p-8 relative">
@@ -204,7 +292,7 @@
             </div>
 
             <!-- PRUEBA 2 -->
-            <div id="prueba2" class="bg-slate-900 border border-sky-800 p-6 rounded-lg shadow-lg relative overflow-hidden transition-all duration-500 opacity-50 pointer-events-none">
+            <div id="prueba2" inert class="bg-slate-900 border border-sky-800 p-6 rounded-lg shadow-lg relative overflow-hidden transition-all duration-500 opacity-50 pointer-events-none">
                 <div class="absolute top-0 left-0 w-1 h-full bg-emerald-500"></div>
                 <h3 class="text-2xl text-emerald-400 mb-4 flex items-center gap-2 font-cinzel">
                     <span class="bg-emerald-900/50 p-2 rounded text-emerald-300 border border-emerald-700 text-sm">Prueba II</span> El Eco del Laberinto
@@ -273,7 +361,7 @@
             </div>
 
             <!-- PRUEBA 3 -->
-            <div id="prueba3" class="bg-slate-900 border border-sky-800 p-6 rounded-lg shadow-lg relative overflow-hidden transition-all duration-500 opacity-50 pointer-events-none">
+            <div id="prueba3" inert class="bg-slate-900 border border-sky-800 p-6 rounded-lg shadow-lg relative overflow-hidden transition-all duration-500 opacity-50 pointer-events-none">
                 <div class="absolute top-0 left-0 w-1 h-full bg-red-500"></div>
                 <h3 class="text-2xl text-red-400 mb-4 flex items-center gap-2 font-cinzel">
                     <span class="bg-red-900/50 p-2 rounded text-red-300 border border-red-700 text-sm">Prueba Final</span> El Astrolabio de Bronce
@@ -373,6 +461,19 @@
     <script>
         // Variables globales
         let timerInterval;
+        let gameDeadline = 0;
+        function remainingSeconds() {
+            return Math.max(0, Math.ceil((gameDeadline - Date.now()) / 1000));
+        }
+
+        function hasTime() {
+            if (!gameDeadline) return false;
+            if (remainingSeconds() > 0) return true;
+            clearInterval(timerInterval);
+            gameOver();
+            return false;
+        }
+
         let timeRemaining = 55 * 60; // 55 minutos
         let teamName = "";
         let mistakes = 0;
@@ -386,7 +487,7 @@
         const greekText3 = "πρῶτον μὲν οὖν πρὸς Νάξον ἔπλευσαν καὶ ἀνεπαύσαντο. ἐν δὲ τῇ νυκτὶ οἱ μὲν ἄλλοι ἐκάθευδον, ὁ δὲ Θησεὺς ἤγειρε τοὺς ἑταίρους καὶ εἶπε· καιρός ἐστιν ἀποπλεῖν. ταχέως οὖν ἔλυσαν τὰ πείσματα καὶ τὴν Ἀριάδνην ἔλιπον ἐν τῇ νήσῳ. ἐπεὶ δὲ ἡ ἡμέρα ἐγένετο, ἀνηγέρθη ἡ Ἀριάδνη καὶ τὴν ναῦν οὐκ εἶδεν. μάλιστα οὖν ἐφοβεῖτο καὶ ἐβόα· ὦ Θησεῦ, ἆρά με κατέλιπες;";
 
         window.onload = function() {
-            lucide.createIcons();
+            window.lucide?.createIcons();
             
             const injectSpans = (text) => text.split(/\s+/).map((word) => {
                 const cleanWord = word.replace(/[.,;:!?·]/g, '');
@@ -402,39 +503,45 @@
 
         function resetGame() {
             if(confirm("¿Estás seguro de que quieres reiniciar la partida actual y borrar los datos guardados?")) {
-                localStorage.removeItem('tributum_status');
-                localStorage.removeItem('tributum_team');
-                localStorage.removeItem('tributum_mistakes');
-                localStorage.removeItem('tributum_endTime');
-                localStorage.removeItem('tributum_timeStr');
-                localStorage.removeItem('tributum_score');
+                datosLocales.removeItem('tributum_status');
+                datosLocales.removeItem('tributum_team');
+                datosLocales.removeItem('tributum_mistakes');
+                datosLocales.removeItem('tributum_endTime');
+                datosLocales.removeItem('tributum_timeStr');
+                datosLocales.removeItem('tributum_score');
+                datosSesion.removeItem(draftKey);
                 location.reload();
             }
         }
 
         function checkGameState() {
-            const status = localStorage.getItem('tributum_status');
+            const status = datosLocales.getItem('tributum_status');
             if (status === 'won') {
-                teamName = localStorage.getItem('tributum_team') || "Tributo";
+                teamName = datosLocales.getItem('tributum_team') || "Tributo";
                 document.getElementById('finalTeamName').innerText = teamName;
-                document.getElementById('finalTime').innerText = localStorage.getItem('tributum_timeStr') || "00:00";
-                document.getElementById('finalMistakes').innerText = localStorage.getItem('tributum_mistakes') || "0";
-                document.getElementById('finalScore').innerText = localStorage.getItem('tributum_score') || "0 pts";
+                document.getElementById('finalTime').innerText = datosLocales.getItem('tributum_timeStr') || "00:00";
+                document.getElementById('finalMistakes').innerText = datosLocales.getItem('tributum_mistakes') || "0";
+                document.getElementById('finalScore').innerText = datosLocales.getItem('tributum_score') || "0 pts";
                 hide('introStage');
                 show('victoryStage');
             } else if (status === 'lost') {
                 hide('introStage');
                 show('defeatStage');
             } else if (status === 'playing') {
-                const endTime = parseInt(localStorage.getItem('tributum_endTime'));
-                teamName = localStorage.getItem('tributum_team');
-                mistakes = parseInt(localStorage.getItem('tributum_mistakes')) || 0;
+                const endTime = Number(datosLocales.getItem('tributum_endTime'));
+                teamName = datosLocales.getItem('tributum_team');
+                mistakes = parseInt(datosLocales.getItem('tributum_mistakes')) || 0;
                 
                 const now = Date.now();
+                if (!Number.isSafeInteger(endTime) || endTime <= 0 || !teamName || endTime > now + timeRemaining * 1000) {
+                    datosLocales.removeItem('tributum_status');
+                    datosSesion.removeItem('tributum_answers');
+                    return;
+                }
                 if (now >= endTime) {
                     gameOver();
                 } else {
-                    timeRemaining = Math.floor((endTime - now) / 1000);
+                    timeRemaining = Math.ceil((endTime - now) / 1000);
                     resumeGame();
                 }
             }
@@ -618,7 +725,7 @@
                                 </table>
                             </div>
                         </div>` : ''}`;
-                    lucide.createIcons();
+                    window.lucide?.createIcons();
                 } else {
                     c.innerHTML = `
                         <div class="mb-10 border-b border-sky-800 pb-6 text-center">
@@ -642,11 +749,40 @@
             }
             teamName = nameInput;
             mistakes = 0;
-            localStorage.setItem('tributum_status', 'playing');
-            localStorage.setItem('tributum_team', teamName);
-            localStorage.setItem('tributum_mistakes', '0');
-            localStorage.setItem('tributum_endTime', (Date.now() + timeRemaining * 1000).toString());
+            datosLocales.setItem('tributum_status', 'playing');
+            datosSesion.removeItem(draftKey);
+            datosLocales.setItem('tributum_team', teamName);
+            datosLocales.setItem('tributum_mistakes', '0');
+            datosLocales.setItem('tributum_endTime', (Date.now() + timeRemaining * 1000).toString());
             resumeGame();
+        }
+
+        // Los borradores solo se conservan en esta pestaña y para la misma partida.
+        const draftKey = 'tributum_answers';
+        const fieldSelector = '#prueba1 input, #prueba2 input, #prueba2 textarea, #prueba3 input';
+
+        function saveAnswers() {
+            if (!gameDeadline) return;
+            const values = Array.from(document.querySelectorAll(fieldSelector),
+                field => field.type === 'radio' ? field.checked : field.value);
+            const completed = document.querySelectorAll('#prueba1 button:disabled, #prueba2 button:disabled').length;
+            datosSesion.setItem(draftKey, JSON.stringify({ deadline: gameDeadline, values, completed }));
+        }
+
+        function restoreAnswers() {
+            let draft;
+            try { draft = JSON.parse(datosSesion.getItem(draftKey)); }
+            catch { datosSesion.removeItem(draftKey); }
+            const fields = document.querySelectorAll(fieldSelector);
+            if (!draft || draft.deadline !== gameDeadline || !Array.isArray(draft.values)
+                || draft.values.length !== fields.length) return;
+            fields.forEach((field, index) => {
+                const value = draft.values[index];
+                if (field.type === 'radio') field.checked = value === true;
+                else if (typeof value === 'string') field.value = value;
+            });
+            if (draft.completed >= 1) checkPrueba1(true);
+            if (draft.completed === 2 && !document.getElementById('prueba2').inert) checkPrueba2(true);
         }
 
         function resumeGame() {
@@ -655,9 +791,17 @@
             show('gameStage');
             document.getElementById('timerDisplay').innerText = formatTime(timeRemaining);
             
+            gameDeadline = Number(datosLocales.getItem('tributum_endTime'));
+            document.querySelectorAll(fieldSelector).forEach(field => field.addEventListener('input', saveAnswers));
+            restoreAnswers();
+            clearInterval(timerInterval);
             timerInterval = setInterval(() => {
-                if (localStorage.getItem('tributum_status') !== 'playing') return;
-                timeRemaining--;
+                if (datosLocales.getItem('tributum_status') !== 'playing') {
+                    clearInterval(timerInterval);
+                    gameDeadline = 0;
+                    return;
+                }
+                timeRemaining = remainingSeconds();
                 document.getElementById('timerDisplay').innerText = formatTime(timeRemaining);
                 if (timeRemaining <= 0) {
                     clearInterval(timerInterval);
@@ -667,15 +811,20 @@
         }
 
         function gameOver() {
-            if (localStorage.getItem('tributum_status') === 'won') return;
-            localStorage.setItem('tributum_status', 'lost');
+            gameDeadline = 0;
+            if (datosLocales.getItem('tributum_status') === 'won') return;
+            datosLocales.setItem('tributum_status', 'lost');
+            datosSesion.removeItem(draftKey);
             if (timerInterval) clearInterval(timerInterval);
             hide('gameStage'); hide('gameHeader'); hide('introStage'); show('defeatStage');
         }
 
         function victory() {
+            timeRemaining = remainingSeconds();
+            gameDeadline = 0;
             if (timerInterval) clearInterval(timerInterval);
-            localStorage.setItem('tributum_status', 'won');
+            datosLocales.setItem('tributum_status', 'won');
+            datosSesion.removeItem(draftKey);
             
             const secondsUsed = (55 * 60) - timeRemaining;
             let finalScore = BASE_SCORE - secondsUsed - (mistakes * 50);
@@ -687,9 +836,9 @@
             document.getElementById('finalMistakes').innerText = mistakes;
             document.getElementById('finalScore').innerText = finalScore + " dracmas";
             
-            localStorage.setItem('tributum_timeStr', timeStr);
-            localStorage.setItem('tributum_mistakes', mistakes.toString());
-            localStorage.setItem('tributum_score', finalScore + " pts");
+            datosLocales.setItem('tributum_timeStr', timeStr);
+            datosLocales.setItem('tributum_mistakes', mistakes.toString());
+            datosLocales.setItem('tributum_score', finalScore + " pts");
 
             hide('gameStage'); hide('gameHeader'); show('victoryStage');
         }
@@ -702,7 +851,13 @@
                 .replace(/[.,;:!?·]/g, '');
         }
 
-        function checkPrueba1() {
+        function readLockDigit(id) {
+            const value = document.getElementById(id).value;
+            return /^[0-9]$/.test(value) ? Number(value) : NaN;
+        }
+
+        function checkPrueba1(restoring = false) {
+            if (!hasTime()) return;
             const q1 = removeDiacriticsGreek(document.getElementById('p1-q1').value);
             const q2 = removeDiacriticsGreek(document.getElementById('p1-q2').value);
             const q3 = removeDiacriticsGreek(document.getElementById('p1-q3').value);
@@ -725,14 +880,19 @@
                 // Desvelar Papiro 2 y Prueba 2
                 show('papiro2-container');
                 const p2 = document.getElementById('prueba2');
+                p2.inert = false;
+                if (!restoring) saveAnswers();
                 p2.classList.remove('opacity-50', 'pointer-events-none');
                 p2.classList.add('ring-2', 'ring-emerald-400', 'shadow-[0_0_20px_rgba(16,185,129,0.3)]');
                 
                 document.getElementById('prueba1').classList.remove('ring-2', 'ring-cyan-400');
                 document.getElementById('prueba1').classList.add('opacity-80');
+                document.querySelectorAll('#prueba1 input, #prueba1 textarea').forEach(field => field.readOnly = true);
+                document.querySelectorAll('#prueba1 input[type="radio"]').forEach(field => field.disabled = true);
             } else {
+                if (restoring) return;
                 mistakes++;
-                localStorage.setItem('tributum_mistakes', mistakes.toString());
+                datosLocales.setItem('tributum_mistakes', mistakes.toString());
                 document.getElementById('p1-error').classList.remove('hidden');
                 const panel = document.getElementById('prueba1');
                 panel.classList.add('border-red-500');
@@ -740,7 +900,8 @@
             }
         }
 
-        function checkPrueba2() {
+        function checkPrueba2(restoring = false) {
+            if (!hasTime()) return;
             const q1 = document.querySelector('input[name="t1"]:checked')?.value;
             const q2 = document.querySelector('input[name="t2"]:checked')?.value;
             const q3 = document.querySelector('input[name="t3"]:checked')?.value;
@@ -757,14 +918,19 @@
                 // Desvelar Papiro 3 y Prueba 3
                 show('papiro3-container');
                 const p3 = document.getElementById('prueba3');
+                p3.inert = false;
+                if (!restoring) saveAnswers();
                 p3.classList.remove('opacity-50', 'pointer-events-none');
                 p3.classList.add('ring-2', 'ring-red-400', 'shadow-[0_0_20px_rgba(248,113,113,0.3)]');
                 
                 document.getElementById('prueba2').classList.remove('ring-2', 'ring-emerald-400');
                 document.getElementById('prueba2').classList.add('opacity-80');
+                document.querySelectorAll('#prueba2 input, #prueba2 textarea').forEach(field => field.readOnly = true);
+                document.querySelectorAll('#prueba2 input[type="radio"]').forEach(field => field.disabled = true);
             } else {
+                if (restoring) return;
                 mistakes++;
-                localStorage.setItem('tributum_mistakes', mistakes.toString());
+                datosLocales.setItem('tributum_mistakes', mistakes.toString());
                 document.getElementById('p2-error').classList.remove('hidden');
                 const panel = document.getElementById('prueba2');
                 panel.classList.add('border-red-500');
@@ -773,11 +939,12 @@
         }
 
         function checkPrueba3() {
-            const l1 = parseInt(document.getElementById('lock1').value, 10);
-            const l2 = parseInt(document.getElementById('lock2').value, 10);
-            const l3 = parseInt(document.getElementById('lock3').value, 10);
-            const l4 = parseInt(document.getElementById('lock4').value, 10);
-            const l5 = parseInt(document.getElementById('lock5').value, 10);
+            if (!hasTime()) return;
+            const l1 = readLockDigit('lock1');
+            const l2 = readLockDigit('lock2');
+            const l3 = readLockDigit('lock3');
+            const l4 = readLockDigit('lock4');
+            const l5 = readLockDigit('lock5');
 
             // Respuestas del Papiro III:
             // l1: 3 (Verbos Imperfecto: ἐκάθευδον, ἐφοβεῖτο, ἐβόα)
@@ -791,7 +958,7 @@
                 victory();
             } else {
                 mistakes++;
-                localStorage.setItem('tributum_mistakes', mistakes.toString());
+                datosLocales.setItem('tributum_mistakes', mistakes.toString());
                 document.getElementById('p3-error').classList.remove('hidden');
                 const inputs = document.querySelectorAll('.candado-input');
                 inputs.forEach(i => {
